@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "861845689315-itid28rnt2l34l1g59ec06l2ttqllv2o.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.daskuul.app",
+            "certificate_hash": "674b2da4b378497550867e7bfc50466a6e7b41e5"
+          }
+        },
+        {
           "client_id": "861845689315-p5ouqoeoitvcpp7vvrrm4b439hsqos2r.apps.googleusercontent.com",
           "client_type": 3
         }

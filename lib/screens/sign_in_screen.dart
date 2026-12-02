@@ -272,9 +272,10 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                     ],
                     const SizedBox(height: AppSpacing.lg),
                     if (!_resetMode) ...[
-                      OutlinedButton(
+                      OutlinedButton.icon(
                         onPressed: _submitting ? null : _submitGoogle,
-                        child: const Text(AppStrings.continueWithGoogle),
+                        icon: const GoogleMark(),
+                        label: const Text(AppStrings.continueWithGoogle),
                       ),
                       const SizedBox(height: AppSpacing.md),
                       Row(

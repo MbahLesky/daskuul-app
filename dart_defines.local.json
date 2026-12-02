@@ -1,11 +1,12 @@
-{
-  "DEMO_TRY_AS_ENABLED": "true",
-  "DEMO_PW_TEACHER_MATHS": "Dk!GYC2lFml0mqHIw",
-  "DEMO_PW_TEACHER_FORM5": "Dk!-nCs6AK3t4Tg4w",
-  "DEMO_PW_TEACHER_PRIMARY": "Dk!W9F8FT2IEj63Sg",
-  "DEMO_PW_PARENT_MULTI": "Dk!2m8QmI5JppvR3A",
-  "DEMO_PW_PARENT_SECONDARY": "Dk!Imnd1Bet0pwmlg",
-  "DEMO_PW_STUDENT": "Dk!z8fFYE3mzLR7Kw",
-  "USE_EMULATORS": "false",
-  "FIREBASE_PROJECT_ID": "daskuul-system"
+﻿{
+    "DEMO_TRY_AS_ENABLED":  "true",
+    "DEMO_PW_TEACHER_MATHS":  "Dk!GYC2lFml0mqHIw",
+    "DEMO_PW_TEACHER_FORM5":  "Dk!-nCs6AK3t4Tg4w",
+    "DEMO_PW_TEACHER_PRIMARY":  "Dk!W9F8FT2IEj63Sg",
+    "DEMO_PW_PARENT_MULTI":  "Dk!2m8QmI5JppvR3A",
+    "DEMO_PW_PARENT_SECONDARY":  "Dk!Imnd1Bet0pwmlg",
+    "DEMO_PW_STUDENT":  "Dk!z8fFYE3mzLR7Kw",
+    "USE_EMULATORS":  "false",
+    "FIREBASE_PROJECT_ID":  "daskuul-system",
+    "GOOGLE_SERVER_CLIENT_ID":  "861845689315-p5ouqoeoitvcpp7vvrrm4b439hsqos2r.apps.googleusercontent.com"
 }

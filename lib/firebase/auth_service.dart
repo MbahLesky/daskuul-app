@@ -5,6 +5,11 @@ import 'package:google_sign_in/google_sign_in.dart';
 
 import '../strings/app_strings.dart';
 
+const String _googleServerClientId = String.fromEnvironment(
+  'GOOGLE_SERVER_CLIENT_ID',
+  defaultValue: '',
+);
+
 class AuthService {
   AuthService(this._auth);
 
@@ -24,7 +29,10 @@ class AuthService {
 
   Future<UserCredential> signInWithGoogle() async {
     if (!_googleInitialized) {
-      await GoogleSignIn.instance.initialize();
+      await GoogleSignIn.instance.initialize(
+        serverClientId:
+            _googleServerClientId.isNotEmpty ? _googleServerClientId : null,
+      );
       _googleInitialized = true;
     }
 
@@ -68,9 +76,12 @@ class AuthService {
           return AppStrings.authGenericError;
       }
     }
-    if (error is GoogleSignInException &&
-        error.code == GoogleSignInExceptionCode.canceled) {
-      return AppStrings.authCancelled;
+    if (error is GoogleSignInException) {
+      if (error.code == GoogleSignInExceptionCode.canceled ||
+          error.code == GoogleSignInExceptionCode.interrupted) {
+        return AppStrings.authCancelled;
+      }
+      return AppStrings.authGenericError;
     }
     return AppStrings.authGenericError;
   }

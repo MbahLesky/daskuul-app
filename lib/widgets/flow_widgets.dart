@@ -274,3 +274,67 @@ class SchoolPillButton extends StatelessWidget {
     );
   }
 }
+
+/// Crisp, token-colored Google 'G' mark for the Google Sign-In button.
+class GoogleMark extends StatelessWidget {
+  const GoogleMark({super.key, this.size = AppSpacing.md + AppSpacing.xs});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = context.colors;
+    return SizedBox(
+      width: size,
+      height: size,
+      child: CustomPaint(
+        painter: _GoogleGPainter(color: colors.primary),
+      ),
+    );
+  }
+}
+
+class _GoogleGPainter extends CustomPainter {
+  const _GoogleGPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final strokeWidth = size.width * 0.19;
+    final paint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.butt;
+
+    final rect = Rect.fromCircle(
+      center: Offset(size.width / 2, size.height / 2),
+      radius: (size.width - strokeWidth) / 2,
+    );
+
+    // Draw open 'C' arc of the Google 'G' from 0.25 rad to 5.55 rad
+    canvas.drawArc(rect, 0.22, 5.38, false, paint);
+
+    // Draw horizontal crossbar on the right half
+    final barPaint = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.square;
+
+    final cy = size.height / 2;
+    canvas.drawLine(
+      Offset(size.width * 0.52, cy),
+      Offset(size.width - strokeWidth * 0.55, cy),
+      barPaint,
+    );
+
+    // Close the lower-right turn cleanly
+    canvas.drawArc(rect, 0.0, 0.35, false, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _GoogleGPainter oldDelegate) =>
+      oldDelegate.color != color;
+}
