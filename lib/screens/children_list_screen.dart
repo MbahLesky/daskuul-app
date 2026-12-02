@@ -9,6 +9,7 @@ import '../strings/app_strings.dart';
 import '../theme/app_theme.dart';
 import '../theme/design_tokens.g.dart';
 import '../utils/date_formatters.dart';
+import '../widgets/flow_widgets.dart';
 import '../widgets/status_states.dart';
 import '../widgets/sync_badge.dart';
 
@@ -58,52 +59,18 @@ class ChildrenListScreen extends ConsumerWidget {
         return ListView(
           padding: const EdgeInsets.all(AppSpacing.md),
           children: [
-            // School switcher header (M03 trigger)
-            InkWell(
-              onTap: memberships.length > 1 ? onOpenSchoolSwitcher : null,
-              borderRadius: BorderRadius.circular(AppRadius.control),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        activeSchool.schoolName,
-                        style: AppTypographyTokens.bodyMd.copyWith(
-                          color: colors.textMuted,
-                        ),
-                      ),
-                    ),
-                    if (memberships.length > 1) ...[
-                      const SizedBox(width: AppSpacing.xs),
-                      Icon(
-                        Icons.keyboard_arrow_down_outlined,
-                        size: AppSpacing.lg,
-                        color: colors.textMuted,
-                      ),
-                    ],
-                  ],
-                ),
-              ),
+            // School switcher pill (M03 trigger)
+            SchoolPillButton(
+              schoolName: activeSchool.schoolName,
+              canSwitch: memberships.length > 1,
+              onTap: onOpenSchoolSwitcher,
             ),
-            const SizedBox(height: AppSpacing.sm),
+            const SizedBox(height: AppSpacing.md),
 
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    AppStrings.childrenListTitle,
-                    style: AppTypographyTokens.headingXl
-                        .copyWith(color: colors.text),
-                  ),
-                ),
-                TextButton.icon(
-                  onPressed: () => context.push('/link-child'),
-                  icon: const Icon(Icons.add_outlined, size: AppSpacing.lg),
-                  label: const Text(AppStrings.linkButton),
-                ),
-              ],
+            Text(
+              AppStrings.childrenListTitle,
+              style: AppTypographyTokens.headingXl
+                  .copyWith(color: colors.text),
             ),
 
             if (!isOnline) ...[

@@ -9,6 +9,7 @@ import '../strings/app_strings.dart';
 import '../theme/app_theme.dart';
 import '../theme/design_tokens.g.dart';
 import '../utils/date_formatters.dart';
+import '../widgets/flow_widgets.dart';
 import '../widgets/status_states.dart';
 import '../widgets/sync_badge.dart';
 
@@ -436,10 +437,7 @@ class _ChildHubScreenState extends ConsumerState<ChildHubScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(
-          AppStrings.appName,
-          style: AppTypographyTokens.headingMd.copyWith(color: colors.text),
-        ),
+        title: const BrandMark(compact: true),
         actions: const [
           Padding(
             padding: EdgeInsets.only(right: AppSpacing.md),
@@ -559,10 +557,21 @@ class _OverviewTab extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                AppStrings.latestMarksHeading,
-                style: AppTypographyTokens.headingMd
-                    .copyWith(color: colors.text),
+              Row(
+                children: [
+                  const IconBadge(
+                    icon: Icons.grade_outlined,
+                    compact: true,
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Text(
+                      AppStrings.latestMarksHeading,
+                      style: AppTypographyTokens.headingMd
+                          .copyWith(color: colors.text),
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.md),
               if (progress.markVisibility == MarkVisibility.onPublish)
@@ -646,12 +655,30 @@ class _OverviewTab extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  AppStrings.attendanceThisTermHeading,
-                  style: AppTypographyTokens.headingSm
-                      .copyWith(color: colors.text),
+                Row(
+                  children: [
+                    IconBadge(
+                      icon: Icons.event_available_outlined,
+                      foreground: colors.success,
+                      background: colors.successSoft,
+                      compact: true,
+                    ),
+                    const SizedBox(width: AppSpacing.sm),
+                    Expanded(
+                      child: Text(
+                        AppStrings.attendanceThisTermHeading,
+                        style: AppTypographyTokens.headingSm
+                            .copyWith(color: colors.text),
+                      ),
+                    ),
+                    Icon(
+                      Icons.chevron_right_outlined,
+                      color: colors.textMuted,
+                      size: AppSpacing.lg,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: AppSpacing.sm),
+                const SizedBox(height: AppSpacing.md),
                 if (progress.attendanceMode == AttendanceMode.off)
                   Text(
                     AppStrings.attendanceOffNotice,
@@ -672,7 +699,21 @@ class _OverviewTab extends StatelessWidget {
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
-                  const SizedBox(height: AppSpacing.xs),
+                  const SizedBox(height: AppSpacing.sm),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                    child: LinearProgressIndicator(
+                      value: (att.presentPercent / 100).clamp(0.0, 1.0),
+                      minHeight: AppSpacing.xs + 2,
+                      backgroundColor: colors.mutedSurface,
+                      valueColor: AlwaysStoppedAnimation(
+                        att.presentPercent >= 75
+                            ? colors.success
+                            : colors.warning,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: AppSpacing.sm),
                   Text(
                     att.presentPercent >= 90
                         ? AppStrings.attendanceEncouragementHigh
@@ -702,6 +743,16 @@ class _OverviewTab extends StatelessWidget {
             ),
             child: Row(
               children: [
+                IconBadge(
+                  icon: Icons.description_outlined,
+                  foreground:
+                      publishedCard != null ? colors.success : colors.primary,
+                  background: publishedCard != null
+                      ? colors.successSoft
+                      : colors.primarySoft,
+                  compact: true,
+                ),
+                const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -797,8 +848,12 @@ class _MarksBySubjectTab extends StatelessWidget {
       );
     }
 
-    final sequences = [...(progress.activeYear?.sequences ?? const <SequenceConfig>[])]
-      ..sort((a, b) => a.order.compareTo(b.order));
+    final populatedSeqIds =
+        progress.submittedAssessments.map((a) => a.sequenceId).toSet();
+    final sequences = [
+      ...(progress.activeYear?.sequences ?? const <SequenceConfig>[])
+          .where((s) => populatedSeqIds.contains(s.id) || s.id == selectedSequenceId),
+    ]..sort((a, b) => a.order.compareTo(b.order));
     final groups = progress.subjectMarksGroups(sequenceId: selectedSequenceId);
 
     return ListView(
@@ -877,19 +932,22 @@ class _MarksBySubjectTab extends StatelessWidget {
                         ),
                       ],
                     ),
-                    if (group.sequenceLabels.isNotEmpty || group.hasNewMark) ...[
+                    if ((selectedSequenceId == null &&
+                            group.sequenceLabels.isNotEmpty) ||
+                        group.hasNewMark) ...[
                       const SizedBox(height: AppSpacing.sm),
                       Wrap(
                         spacing: AppSpacing.sm,
                         runSpacing: AppSpacing.xs,
                         children: [
-                          ...group.sequenceLabels.map(
-                            (label) => _PillTag(
-                              label: label,
-                              fg: colors.textMuted,
-                              bg: colors.mutedSurface,
+                          if (selectedSequenceId == null)
+                            ...group.sequenceLabels.map(
+                              (label) => _PillTag(
+                                label: label,
+                                fg: colors.textMuted,
+                                bg: colors.mutedSurface,
+                              ),
                             ),
-                          ),
                           if (group.hasNewMark)
                             _PillTag(
                               label: AppStrings.newBadge,

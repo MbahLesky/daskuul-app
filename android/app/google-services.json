@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "861845689315",
+    "project_id": "daskuul-system",
+    "storage_bucket": "daskuul-system.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:861845689315:android:826ecd1178ee780fdb06d6",
+        "android_client_info": {
+          "package_name": "com.daskuul.app"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "861845689315-p5ouqoeoitvcpp7vvrrm4b439hsqos2r.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAAT6rqPMTEn8yNCDuOKHRw3GSj1qm6PDU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "861845689315-p5ouqoeoitvcpp7vvrrm4b439hsqos2r.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

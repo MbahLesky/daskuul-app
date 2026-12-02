@@ -9,6 +9,7 @@ import '../strings/app_strings.dart';
 import '../theme/app_theme.dart';
 import '../theme/design_tokens.g.dart';
 import '../utils/date_formatters.dart';
+import '../widgets/flow_widgets.dart';
 import '../widgets/status_states.dart';
 import '../widgets/sync_badge.dart';
 
@@ -169,6 +170,12 @@ class _CreateAssessmentScreenState
                   return ListView(
                     padding: const EdgeInsets.all(AppSpacing.md),
                     children: [
+                      const StepProgressStrip(
+                        currentStep: 1,
+                        totalSteps: 2,
+                        stepTitle: AppStrings.stepMarksDetails,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
                       Text(
                         AppStrings.createAssessmentTitle,
                         style: AppTypographyTokens.headingXl

@@ -4,8 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../firebase/membership_service.dart';
 import '../firebase/parent_service.dart';
 import '../strings/app_strings.dart';
-import '../theme/app_theme.dart';
 import '../theme/design_tokens.g.dart';
+import '../widgets/flow_widgets.dart';
 import '../widgets/school_switcher_sheet.dart';
 import '../widgets/status_states.dart';
 import '../widgets/sync_badge.dart';
@@ -57,7 +57,6 @@ class _ShellHomeScreenState extends ConsumerState<ShellHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final membershipsAsync = ref.watch(membershipsStreamProvider);
     final activeSchool = ref.watch(activeSchoolProvider);
 
@@ -77,10 +76,7 @@ class _ShellHomeScreenState extends ConsumerState<ShellHomeScreen> {
     return membershipsAsync.when(
       loading: () => Scaffold(
         appBar: AppBar(
-          title: Text(
-            AppStrings.appName,
-            style: AppTypographyTokens.headingMd.copyWith(color: colors.text),
-          ),
+          title: const BrandMark(compact: true),
           actions: const [
             Padding(
               padding: EdgeInsets.only(right: AppSpacing.md),
@@ -97,10 +93,7 @@ class _ShellHomeScreenState extends ConsumerState<ShellHomeScreen> {
       ),
       error: (err, _) => Scaffold(
         appBar: AppBar(
-          title: Text(
-            AppStrings.appName,
-            style: AppTypographyTokens.headingMd.copyWith(color: colors.text),
-          ),
+          title: const BrandMark(compact: true),
           actions: const [
             Padding(
               padding: EdgeInsets.only(right: AppSpacing.md),
@@ -132,11 +125,7 @@ class _ShellHomeScreenState extends ConsumerState<ShellHomeScreen> {
           final safeTab = _tabIndex.clamp(0, 2);
           return Scaffold(
             appBar: AppBar(
-              title: Text(
-                AppStrings.appName,
-                style:
-                    AppTypographyTokens.headingMd.copyWith(color: colors.text),
-              ),
+              title: const BrandMark(compact: true),
               actions: const [
                 Padding(
                   padding: EdgeInsets.only(right: AppSpacing.md),
@@ -210,11 +199,7 @@ class _ShellHomeScreenState extends ConsumerState<ShellHomeScreen> {
           final safeTab = _tabIndex.clamp(0, 1);
           return Scaffold(
             appBar: AppBar(
-              title: Text(
-                AppStrings.appName,
-                style:
-                    AppTypographyTokens.headingMd.copyWith(color: colors.text),
-              ),
+              title: const BrandMark(compact: true),
               actions: const [
                 Padding(
                   padding: EdgeInsets.only(right: AppSpacing.md),
@@ -262,10 +247,7 @@ class _ShellHomeScreenState extends ConsumerState<ShellHomeScreen> {
         final safeTab = _tabIndex.clamp(0, 3);
         return Scaffold(
           appBar: AppBar(
-            title: Text(
-              AppStrings.appName,
-              style: AppTypographyTokens.headingMd.copyWith(color: colors.text),
-            ),
+            title: const BrandMark(compact: true),
             actions: const [
               Padding(
                 padding: EdgeInsets.only(right: AppSpacing.md),

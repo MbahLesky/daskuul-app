@@ -10,6 +10,7 @@ import '../models/models.dart';
 import '../strings/app_strings.dart';
 import '../theme/app_theme.dart';
 import '../theme/design_tokens.g.dart';
+import '../widgets/flow_widgets.dart';
 import '../widgets/sync_badge.dart';
 
 enum LinkChildMode { code, search, linked, requestSent }
@@ -155,6 +156,7 @@ class _LinkChildScreenState extends ConsumerState<LinkChildScreen> {
   final _relationshipController = TextEditingController(text: 'Parent');
 
   String? _selectedClassId;
+  bool _customSchoolId = false;
   bool _submitting = false;
   String? _error;
   RedeemedChildResult? _redeemed;
@@ -323,6 +325,12 @@ class _LinkChildScreenState extends ConsumerState<LinkChildScreen> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               if (_mode == LinkChildMode.code) ...[
+                const StepProgressStrip(
+                  currentStep: 1,
+                  totalSteps: 2,
+                  stepTitle: AppStrings.stepLinkCode,
+                ),
+                const SizedBox(height: AppSpacing.md),
                 Text(
                   AppStrings.linkChildTitle,
                   style: AppTypographyTokens.headingXl.copyWith(color: colors.text),
@@ -334,18 +342,74 @@ class _LinkChildScreenState extends ConsumerState<LinkChildScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
 
-                Text(
-                  AppStrings.onboardingSchoolIdLabel,
-                  style: AppTypographyTokens.labelLg.copyWith(color: colors.text),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                TextField(
-                  controller: _schoolIdController,
-                  textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    hintText: AppStrings.onboardingSchoolIdHint,
+                if (activeSchool != null && !_customSchoolId) ...[
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(AppRadius.card),
+                      border: Border.all(color: colors.border),
+                    ),
+                    child: Row(
+                      children: [
+                        const IconBadge(
+                          icon: Icons.school_outlined,
+                          compact: true,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                AppStrings.linkingToSchoolLabel,
+                                style: AppTypographyTokens.labelMd
+                                    .copyWith(color: colors.textMuted),
+                              ),
+                              Text(
+                                activeSchool.schoolName,
+                                style: AppTypographyTokens.labelLg
+                                    .copyWith(color: colors.text),
+                              ),
+                            ],
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () =>
+                              setState(() => _customSchoolId = true),
+                          child: const Text(AppStrings.differentSchoolAction),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                ] else ...[
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        AppStrings.onboardingSchoolIdLabel,
+                        style: AppTypographyTokens.labelLg
+                            .copyWith(color: colors.text),
+                      ),
+                      if (activeSchool != null)
+                        TextButton(
+                          onPressed: () {
+                            _schoolIdController.text = activeSchool.schoolId;
+                            setState(() => _customSchoolId = false);
+                          },
+                          child: const Text(AppStrings.useActiveSchoolAction),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  TextField(
+                    controller: _schoolIdController,
+                    textInputAction: TextInputAction.next,
+                    decoration: const InputDecoration(
+                      hintText: AppStrings.onboardingSchoolIdHint,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.md),
 
                 Text(
@@ -422,6 +486,12 @@ class _LinkChildScreenState extends ConsumerState<LinkChildScreen> {
               ],
 
               if (_mode == LinkChildMode.search) ...[
+                const StepProgressStrip(
+                  currentStep: 1,
+                  totalSteps: 2,
+                  stepTitle: AppStrings.stepLinkSearch,
+                ),
+                const SizedBox(height: AppSpacing.md),
                 Text(
                   AppStrings.onboardingFindSchoolTitle,
                   style: AppTypographyTokens.headingXl.copyWith(color: colors.text),
@@ -433,18 +503,77 @@ class _LinkChildScreenState extends ConsumerState<LinkChildScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
 
-                Text(
-                  AppStrings.onboardingSchoolIdLabel,
-                  style: AppTypographyTokens.labelLg.copyWith(color: colors.text),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                TextField(
-                  controller: _schoolIdController,
-                  onChanged: (_) => setState(() => _selectedClassId = null),
-                  decoration: const InputDecoration(
-                    hintText: AppStrings.onboardingSchoolIdHint,
+                if (activeSchool != null && !_customSchoolId) ...[
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    decoration: BoxDecoration(
+                      color: colors.surface,
+                      borderRadius: BorderRadius.circular(AppRadius.card),
+                      border: Border.all(color: colors.border),
+                    ),
+                    child: Row(
+                      children: [
+                        const IconBadge(
+                          icon: Icons.school_outlined,
+                          compact: true,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                AppStrings.linkingToSchoolLabel,
+                                style: AppTypographyTokens.labelMd
+                                    .copyWith(color: colors.textMuted),
+                              ),
+                              Text(
+                                activeSchool.schoolName,
+                                style: AppTypographyTokens.labelLg
+                                    .copyWith(color: colors.text),
+                              ),
+                            ],
+                          ),
+                        ),
+                        TextButton(
+                          onPressed: () =>
+                              setState(() => _customSchoolId = true),
+                          child: const Text(AppStrings.differentSchoolAction),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
+                ] else ...[
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      Text(
+                        AppStrings.onboardingSchoolIdLabel,
+                        style: AppTypographyTokens.labelLg
+                            .copyWith(color: colors.text),
+                      ),
+                      if (activeSchool != null)
+                        TextButton(
+                          onPressed: () {
+                            _schoolIdController.text = activeSchool.schoolId;
+                            setState(() {
+                              _customSchoolId = false;
+                              _selectedClassId = null;
+                            });
+                          },
+                          child: const Text(AppStrings.useActiveSchoolAction),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  TextField(
+                    controller: _schoolIdController,
+                    onChanged: (_) => setState(() => _selectedClassId = null),
+                    decoration: const InputDecoration(
+                      hintText: AppStrings.onboardingSchoolIdHint,
+                    ),
+                  ),
+                ],
                 const SizedBox(height: AppSpacing.md),
 
                 Text(

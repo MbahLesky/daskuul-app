@@ -10,6 +10,7 @@ import '../strings/app_strings.dart';
 import '../theme/app_theme.dart';
 import '../theme/design_tokens.g.dart';
 import '../utils/date_formatters.dart';
+import '../widgets/flow_widgets.dart';
 import '../widgets/status_states.dart';
 import '../widgets/sync_badge.dart';
 
@@ -167,6 +168,12 @@ class _AttendanceStartScreenState extends ConsumerState<AttendanceStartScreen> {
               return ListView(
                 padding: const EdgeInsets.all(AppSpacing.md),
                 children: [
+                  const StepProgressStrip(
+                    currentStep: 1,
+                    totalSteps: 2,
+                    stepTitle: AppStrings.stepAttendanceChoose,
+                  ),
+                  const SizedBox(height: AppSpacing.md),
                   if (options.length > 1) ...[
                     Text(
                       isPrimaryModel
@@ -309,7 +316,7 @@ class _AttendanceStartScreenState extends ConsumerState<AttendanceStartScreen> {
                               border: Border.all(color: colors.border),
                             ),
                             child: Text(
-                              '${AppStrings.todayCardTitle}, ${formatTime24(now)}',
+                              formatLongDate(now),
                               style: AppTypographyTokens.bodyMd.copyWith(
                                 color: colors.text,
                                 fontFeatures: const [

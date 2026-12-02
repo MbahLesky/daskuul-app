@@ -10,6 +10,7 @@ import '../firebase/parent_service.dart';
 import '../strings/app_strings.dart';
 import '../theme/app_theme.dart';
 import '../theme/design_tokens.g.dart';
+import '../widgets/flow_widgets.dart';
 import '../widgets/sync_badge.dart';
 import 'link_child_screen.dart';
 
@@ -181,10 +182,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                     tooltip: AppStrings.back,
                   )
                 : null,
-        title: Text(
-          AppStrings.appName,
-          style: AppTypographyTokens.headingSm.copyWith(color: colors.text),
-        ),
+        title: const BrandMark(compact: true),
         actions: const [
           Padding(
             padding: EdgeInsets.only(right: AppSpacing.md),
@@ -241,6 +239,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 _RoleCard(
+                  icon: Icons.person_outline,
                   title: AppStrings.onboardingRoleTeacherTitle,
                   subtitle: AppStrings.onboardingRoleTeacherDesc,
                   selected: _selectedRole == OnboardingRoleChoice.teacher,
@@ -248,6 +247,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 _RoleCard(
+                  icon: Icons.family_restroom_outlined,
                   title: AppStrings.onboardingRoleParentTitle,
                   subtitle: AppStrings.onboardingRoleParentDesc,
                   selected: _selectedRole == OnboardingRoleChoice.parent,
@@ -255,6 +255,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 _RoleCard(
+                  icon: Icons.school_outlined,
                   title: AppStrings.onboardingRoleStudentTitle,
                   subtitle: AppStrings.onboardingRoleStudentDesc,
                   selected: _selectedRole == OnboardingRoleChoice.student,
@@ -576,12 +577,14 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
 
 class _RoleCard extends StatelessWidget {
   const _RoleCard({
+    required this.icon,
     required this.title,
     required this.subtitle,
     required this.selected,
     required this.onTap,
   });
 
+  final IconData icon;
   final String title;
   final String subtitle;
   final bool selected;
@@ -607,34 +610,40 @@ class _RoleCard extends StatelessWidget {
             width: selected ? 1.5 : 1,
           ),
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+        child: Row(
           children: [
-            Row(
-              children: [
-                if (selected) ...[
-                  Icon(
-                    Icons.check_outlined,
-                    size: AppSpacing.lg,
-                    color: colors.primary,
-                  ),
-                  const SizedBox(width: AppSpacing.xs),
-                ],
-                Expanded(
-                  child: Text(
+            IconBadge(
+              icon: icon,
+              foreground: selected ? colors.onPrimary : colors.primary,
+              background: selected ? colors.primary : colors.primarySoft,
+              compact: true,
+            ),
+            const SizedBox(width: AppSpacing.md),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
                     title,
                     style: AppTypographyTokens.headingSm.copyWith(
                       color: selected ? colors.primary : colors.text,
                     ),
                   ),
-                ),
-              ],
+                  const SizedBox(height: AppSpacing.xs),
+                  Text(
+                    subtitle,
+                    style: AppTypographyTokens.bodyMd
+                        .copyWith(color: colors.textMuted),
+                  ),
+                ],
+              ),
             ),
-            const SizedBox(height: AppSpacing.xs),
-            Text(
-              subtitle,
-              style: AppTypographyTokens.bodyMd.copyWith(color: colors.textMuted),
-            ),
+            if (selected)
+              Icon(
+                Icons.check_circle_outline,
+                size: AppSpacing.lg,
+                color: colors.primary,
+              ),
           ],
         ),
       ),

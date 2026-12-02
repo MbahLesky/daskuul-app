@@ -8,6 +8,7 @@ import '../strings/app_strings.dart';
 import '../theme/app_theme.dart';
 import '../theme/design_tokens.g.dart';
 import '../theme/theme_provider.dart';
+import '../widgets/flow_widgets.dart';
 import '../widgets/status_states.dart';
 import '../widgets/sync_badge.dart';
 
@@ -135,6 +136,12 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
     ref.read(themeModeProvider.notifier).setThemeMode(next);
   }
 
+  IconData _demoRoleIcon(String id) {
+    if (id.contains('parent')) return Icons.family_restroom_outlined;
+    if (id.contains('student')) return Icons.school_outlined;
+    return Icons.person_outline;
+  }
+
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
@@ -157,10 +164,7 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    AppBrandTokens.wordmark,
-                    style: AppTypographyTokens.headingMd.copyWith(color: colors.text),
-                  ),
+                  const BrandMark(compact: true),
                   Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -201,153 +205,185 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ),
               ],
               const SizedBox(height: AppSpacing.lg),
-              Text(
-                _resetMode ? AppStrings.resetTitle : AppStrings.signInTitle,
-                style: AppTypographyTokens.headingXl.copyWith(color: colors.text),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                _resetMode ? AppStrings.resetSubtitle : AppStrings.tagline,
-                style: AppTypographyTokens.bodyMd.copyWith(color: colors.textMuted),
-              ),
-              if (!online) ...[
-                const SizedBox(height: AppSpacing.md),
-                const OfflineNoticeBanner(),
-              ],
-              if (_errorMessage != null) ...[
-                const SizedBox(height: AppSpacing.md),
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(
-                    color: colors.errorSoft,
-                    borderRadius: BorderRadius.circular(AppRadius.control),
-                  ),
-                  child: Text(
-                    _errorMessage!,
-                    style: AppTypographyTokens.labelMd.copyWith(
-                      color: colors.onErrorSoft,
-                    ),
-                  ),
+
+              // Main sign-in card
+              Container(
+                padding: const EdgeInsets.all(AppSpacing.lg),
+                decoration: BoxDecoration(
+                  color: colors.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.card),
+                  border: Border.all(color: colors.border),
                 ),
-              ],
-              if (_infoMessage != null) ...[
-                const SizedBox(height: AppSpacing.md),
-                Container(
-                  padding: const EdgeInsets.all(AppSpacing.md),
-                  decoration: BoxDecoration(
-                    color: colors.successSoft,
-                    borderRadius: BorderRadius.circular(AppRadius.control),
-                  ),
-                  child: Text(
-                    _infoMessage!,
-                    style: AppTypographyTokens.labelMd.copyWith(
-                      color: colors.onSuccessSoft,
-                    ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: AppSpacing.lg),
-              if (!_resetMode) ...[
-                OutlinedButton(
-                  onPressed: _submitting ? null : _submitGoogle,
-                  child: const Text(AppStrings.continueWithGoogle),
-                ),
-                const SizedBox(height: AppSpacing.md),
-                Row(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Expanded(child: Divider(color: colors.border)),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
-                      child: Text(
-                        AppStrings.orDivider,
-                        style: AppTypographyTokens.labelMd.copyWith(
-                          color: colors.textMuted,
-                        ),
+                    Text(
+                      _resetMode ? AppStrings.resetTitle : AppStrings.signInTitle,
+                      style: AppTypographyTokens.headingXl.copyWith(
+                        color: colors.text,
                       ),
                     ),
-                    Expanded(child: Divider(color: colors.border)),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.md),
-              ],
-              Text(
-                AppStrings.emailLabel,
-                style: AppTypographyTokens.labelMd.copyWith(color: colors.text),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              TextField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                autofillHints: const [AutofillHints.email],
-                decoration: const InputDecoration(
-                  hintText: AppStrings.emailHint,
-                ),
-              ),
-              if (!_resetMode) ...[
-                const SizedBox(height: AppSpacing.md),
-                Text(
-                  AppStrings.passwordLabel,
-                  style: AppTypographyTokens.labelMd.copyWith(color: colors.text),
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                TextField(
-                  controller: _passwordController,
-                  obscureText: _obscurePassword,
-                  autofillHints: const [AutofillHints.password],
-                  decoration: InputDecoration(
-                    hintText: AppStrings.passwordHint,
-                    suffixIcon: IconButton(
-                      tooltip: _obscurePassword
-                          ? AppStrings.showPassword
-                          : AppStrings.hidePassword,
-                      onPressed: () {
-                        setState(() => _obscurePassword = !_obscurePassword);
-                      },
-                      icon: Icon(
-                        _obscurePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined,
+                    const SizedBox(height: AppSpacing.xs),
+                    Text(
+                      _resetMode
+                          ? AppStrings.resetSubtitle
+                          : AppStrings.signInSubtitle,
+                      style: AppTypographyTokens.bodyMd.copyWith(
                         color: colors.textMuted,
                       ),
                     ),
-                  ),
-                ),
-              ],
-              const SizedBox(height: AppSpacing.lg),
-              FilledButton(
-                onPressed: _submitting ? null : _submitEmail,
-                child: _submitting
-                    ? SizedBox(
-                        width: AppSpacing.lg - AppSpacing.xs,
-                        height: AppSpacing.lg - AppSpacing.xs,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          color: colors.onPrimary,
+                    if (!online) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      const OfflineNoticeBanner(),
+                    ],
+                    if (_errorMessage != null) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      Container(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        decoration: BoxDecoration(
+                          color: colors.errorSoft,
+                          borderRadius:
+                              BorderRadius.circular(AppRadius.control),
                         ),
-                      )
-                    : Text(
-                        _resetMode
-                            ? AppStrings.resetButton
-                            : AppStrings.signInButton,
+                        child: Text(
+                          _errorMessage!,
+                          style: AppTypographyTokens.labelMd.copyWith(
+                            color: colors.onErrorSoft,
+                          ),
+                        ),
                       ),
-              ),
-              const SizedBox(height: AppSpacing.sm),
-              OutlinedButton(
-                onPressed: _submitting
-                    ? null
-                    : () {
-                        setState(() {
-                          _resetMode = !_resetMode;
-                          _errorMessage = null;
-                          _infoMessage = null;
-                        });
-                      },
-                child: Text(
-                  _resetMode
-                      ? AppStrings.backToSignIn
-                      : AppStrings.forgotPassword,
+                    ],
+                    if (_infoMessage != null) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      Container(
+                        padding: const EdgeInsets.all(AppSpacing.md),
+                        decoration: BoxDecoration(
+                          color: colors.successSoft,
+                          borderRadius:
+                              BorderRadius.circular(AppRadius.control),
+                        ),
+                        child: Text(
+                          _infoMessage!,
+                          style: AppTypographyTokens.labelMd.copyWith(
+                            color: colors.onSuccessSoft,
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.lg),
+                    if (!_resetMode) ...[
+                      OutlinedButton(
+                        onPressed: _submitting ? null : _submitGoogle,
+                        child: const Text(AppStrings.continueWithGoogle),
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                      Row(
+                        children: [
+                          Expanded(child: Divider(color: colors.border)),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                            ),
+                            child: Text(
+                              AppStrings.orDivider,
+                              style: AppTypographyTokens.labelMd.copyWith(
+                                color: colors.textMuted,
+                              ),
+                            ),
+                          ),
+                          Expanded(child: Divider(color: colors.border)),
+                        ],
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
+                    Text(
+                      AppStrings.emailLabel,
+                      style: AppTypographyTokens.labelMd.copyWith(
+                        color: colors.text,
+                      ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    TextField(
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      autofillHints: const [AutofillHints.email],
+                      decoration: const InputDecoration(
+                        hintText: AppStrings.emailHint,
+                      ),
+                    ),
+                    if (!_resetMode) ...[
+                      const SizedBox(height: AppSpacing.md),
+                      Text(
+                        AppStrings.passwordLabel,
+                        style: AppTypographyTokens.labelMd.copyWith(
+                          color: colors.text,
+                        ),
+                      ),
+                      const SizedBox(height: AppSpacing.xs),
+                      TextField(
+                        controller: _passwordController,
+                        obscureText: _obscurePassword,
+                        autofillHints: const [AutofillHints.password],
+                        decoration: InputDecoration(
+                          hintText: AppStrings.passwordHint,
+                          suffixIcon: IconButton(
+                            tooltip: _obscurePassword
+                                ? AppStrings.showPassword
+                                : AppStrings.hidePassword,
+                            onPressed: () {
+                              setState(
+                                () => _obscurePassword = !_obscurePassword,
+                              );
+                            },
+                            icon: Icon(
+                              _obscurePassword
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              color: colors.textMuted,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                    const SizedBox(height: AppSpacing.lg),
+                    FilledButton(
+                      onPressed: _submitting ? null : _submitEmail,
+                      child: _submitting
+                          ? SizedBox(
+                              width: AppSpacing.lg - AppSpacing.xs,
+                              height: AppSpacing.lg - AppSpacing.xs,
+                              child: CircularProgressIndicator(
+                                strokeWidth: 2,
+                                color: colors.onPrimary,
+                              ),
+                            )
+                          : Text(
+                              _resetMode
+                                  ? AppStrings.resetButton
+                                  : AppStrings.signInButton,
+                            ),
+                    ),
+                    const SizedBox(height: AppSpacing.xs),
+                    TextButton(
+                      onPressed: _submitting
+                          ? null
+                          : () {
+                              setState(() {
+                                _resetMode = !_resetMode;
+                                _errorMessage = null;
+                                _infoMessage = null;
+                              });
+                            },
+                      child: Text(
+                        _resetMode
+                            ? AppStrings.backToSignIn
+                            : AppStrings.forgotPassword,
+                      ),
+                    ),
+                  ],
                 ),
               ),
+
               if (!_resetMode && demoAccounts.isNotEmpty) ...[
                 const SizedBox(height: AppSpacing.lg),
                 Container(
@@ -360,16 +396,31 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      Text(
-                        AppStrings.demoModeTitle,
-                        style: AppTypographyTokens.headingSm
-                            .copyWith(color: colors.text),
-                      ),
-                      const SizedBox(height: AppSpacing.xs),
-                      Text(
-                        AppStrings.demoModeSubtitle,
-                        style: AppTypographyTokens.bodyMd
-                            .copyWith(color: colors.textMuted),
+                      Row(
+                        children: [
+                          const IconBadge(
+                            icon: Icons.bolt_outlined,
+                            compact: true,
+                          ),
+                          const SizedBox(width: AppSpacing.sm),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  AppStrings.demoModeTitle,
+                                  style: AppTypographyTokens.headingSm
+                                      .copyWith(color: colors.text),
+                                ),
+                                Text(
+                                  AppStrings.demoModeSubtitle,
+                                  style: AppTypographyTokens.labelMd
+                                      .copyWith(color: colors.textMuted),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
                       const SizedBox(height: AppSpacing.md),
                       ...demoAccounts.map((acc) {
@@ -385,29 +436,43 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                               constraints: const BoxConstraints(
                                 minHeight: AppLayoutTokens.touchTargetMin,
                               ),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: AppSpacing.md,
-                                vertical: AppSpacing.sm,
-                              ),
+                              padding: const EdgeInsets.all(AppSpacing.sm + AppSpacing.xs),
                               decoration: BoxDecoration(
                                 color: colors.background,
                                 borderRadius:
                                     BorderRadius.circular(AppRadius.control),
                                 border: Border.all(color: colors.border),
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
+                              child: Row(
                                 children: [
-                                  Text(
-                                    acc.label,
-                                    style: AppTypographyTokens.labelLg
-                                        .copyWith(color: colors.primary),
+                                  IconBadge(
+                                    icon: _demoRoleIcon(acc.id),
+                                    compact: true,
                                   ),
-                                  const SizedBox(height: AppSpacing.xs),
-                                  Text(
-                                    acc.subtitle,
-                                    style: AppTypographyTokens.labelMd
-                                        .copyWith(color: colors.textMuted),
+                                  const SizedBox(width: AppSpacing.sm),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                          acc.label,
+                                          style: AppTypographyTokens.labelLg
+                                              .copyWith(color: colors.text),
+                                        ),
+                                        Text(
+                                          acc.subtitle,
+                                          style: AppTypographyTokens.labelMd
+                                              .copyWith(
+                                                  color: colors.textMuted),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  Icon(
+                                    Icons.chevron_right_outlined,
+                                    color: colors.textMuted,
+                                    size: AppSpacing.lg,
                                   ),
                                 ],
                               ),

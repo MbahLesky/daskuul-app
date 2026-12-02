@@ -7,6 +7,8 @@ import '../firebase/membership_service.dart';
 import '../strings/app_strings.dart';
 import '../theme/app_theme.dart';
 import '../theme/design_tokens.g.dart';
+import '../widgets/flow_widgets.dart';
+import '../widgets/status_states.dart';
 import '../widgets/sync_badge.dart';
 import '../widgets/theme_selector.dart';
 
@@ -33,8 +35,12 @@ class ProfileTab extends ConsumerWidget {
       children: [
         Text(
           AppStrings.settingsTitle,
-          style: AppTypographyTokens.headingLg.copyWith(color: colors.text),
+          style: AppTypographyTokens.headingXl.copyWith(color: colors.text),
         ),
+        if (!isOnline) ...[
+          const SizedBox(height: AppSpacing.md),
+          const OfflineNoticeBanner(),
+        ],
         const SizedBox(height: AppSpacing.md),
 
         // Active school card
@@ -46,41 +52,72 @@ class ProfileTab extends ConsumerWidget {
             border: Border.all(color: colors.border),
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                AppStrings.activeSchoolSection,
-                style: AppTypographyTokens.labelMd.copyWith(color: colors.textMuted),
+              Row(
+                children: [
+                  const IconBadge(icon: Icons.school_outlined, compact: true),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppStrings.activeSchoolSection,
+                          style: AppTypographyTokens.labelMd
+                              .copyWith(color: colors.textMuted),
+                        ),
+                        Text(
+                          activeSchool.schoolName,
+                          style: AppTypographyTokens.headingSm
+                              .copyWith(color: colors.text),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                activeSchool.schoolName,
-                style: AppTypographyTokens.headingMd.copyWith(color: colors.text),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                '${AppStrings.roleDisplay(activeSchool.role)} · ${AppStrings.schoolStatusDisplay(activeSchool.schoolStatus)}',
-                style: AppTypographyTokens.bodyMd.copyWith(color: colors.textMuted),
+              const SizedBox(height: AppSpacing.sm),
+              Align(
+                alignment: Alignment.centerLeft,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xs,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colors.primarySoft,
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
+                  ),
+                  child: Text(
+                    AppStrings.roleDisplay(activeSchool.role),
+                    style: AppTypographyTokens.labelMd
+                        .copyWith(color: colors.primary),
+                  ),
+                ),
               ),
               const SizedBox(height: AppSpacing.md),
               if (memberships.length > 1) ...[
-                OutlinedButton(
+                OutlinedButton.icon(
                   onPressed: onOpenSchoolSwitcher,
-                  child: const Text(AppStrings.switchSchoolAction),
+                  icon: const Icon(Icons.swap_horiz_outlined),
+                  label: const Text(AppStrings.switchSchoolAction),
                 ),
                 const SizedBox(height: AppSpacing.sm),
               ],
               if (activeSchool.role == 'parent') ...[
-                OutlinedButton(
+                OutlinedButton.icon(
                   onPressed: () => context.push('/link-child'),
-                  child: const Text(AppStrings.linkAnotherChild),
+                  icon: const Icon(Icons.person_add_alt_1_outlined),
+                  label: const Text(AppStrings.linkAnotherChild),
                 ),
                 const SizedBox(height: AppSpacing.sm),
               ],
               if (activeSchool.role != 'student')
-                OutlinedButton(
+                OutlinedButton.icon(
                   onPressed: () => context.push('/onboarding'),
-                  child: const Text(AppStrings.connectAnotherSchool),
+                  icon: const Icon(Icons.add_business_outlined),
+                  label: const Text(AppStrings.connectAnotherSchool),
                 ),
             ],
           ),
@@ -98,14 +135,28 @@ class ProfileTab extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                AppStrings.themeLabel,
-                style: AppTypographyTokens.headingSm.copyWith(color: colors.text),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                AppStrings.themeDescription,
-                style: AppTypographyTokens.labelMd.copyWith(color: colors.textMuted),
+              Row(
+                children: [
+                  const IconBadge(icon: Icons.palette_outlined, compact: true),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppStrings.themeLabel,
+                          style: AppTypographyTokens.headingSm
+                              .copyWith(color: colors.text),
+                        ),
+                        Text(
+                          AppStrings.themeDescription,
+                          style: AppTypographyTokens.labelMd
+                              .copyWith(color: colors.textMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
               const SizedBox(height: AppSpacing.md),
               const ThemeSelector(),
@@ -114,7 +165,7 @@ class ProfileTab extends ConsumerWidget {
         ),
         const SizedBox(height: AppSpacing.md),
 
-        // Connection & account card
+        // Account card (clean, no developer jargon)
         Container(
           padding: const EdgeInsets.all(AppSpacing.md),
           decoration: BoxDecoration(
@@ -123,41 +174,39 @@ class ProfileTab extends ConsumerWidget {
             border: Border.all(color: colors.border),
           ),
           child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                AppStrings.connectionSection,
-                style: AppTypographyTokens.labelMd.copyWith(color: colors.textMuted),
+              Row(
+                children: [
+                  const IconBadge(icon: Icons.person_outline, compact: true),
+                  const SizedBox(width: AppSpacing.sm),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          AppStrings.accountSection,
+                          style: AppTypographyTokens.labelMd
+                              .copyWith(color: colors.textMuted),
+                        ),
+                        Text(
+                          user?.displayName?.isNotEmpty == true
+                              ? user!.displayName!
+                              : (user?.email ?? ''),
+                          style: AppTypographyTokens.bodyMedium
+                              .copyWith(color: colors.text),
+                        ),
+                        if (user?.email != null && user!.email!.isNotEmpty)
+                          Text(
+                            user.email!,
+                            style: AppTypographyTokens.labelMd
+                                .copyWith(color: colors.textMuted),
+                          ),
+                      ],
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                isOnline ? AppStrings.onlineStatus : AppStrings.offlineStatus,
-                style: AppTypographyTokens.bodyMedium.copyWith(color: colors.text),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                AppStrings.offlineCacheReady,
-                style: AppTypographyTokens.labelMd.copyWith(color: colors.textMuted),
-              ),
-              const Divider(height: AppSpacing.lg),
-              Text(
-                AppStrings.accountSection,
-                style: AppTypographyTokens.labelMd.copyWith(color: colors.textMuted),
-              ),
-              const SizedBox(height: AppSpacing.xs),
-              Text(
-                user?.displayName?.isNotEmpty == true
-                    ? user!.displayName!
-                    : (user?.email ?? ''),
-                style: AppTypographyTokens.bodyMedium.copyWith(color: colors.text),
-              ),
-              if (user?.email != null && user!.email!.isNotEmpty) ...[
-                const SizedBox(height: AppSpacing.xs),
-                Text(
-                  user.email!,
-                  style: AppTypographyTokens.labelMd.copyWith(color: colors.textMuted),
-                ),
-              ],
               const SizedBox(height: AppSpacing.md),
               OutlinedButton.icon(
                 onPressed: () => ref.read(authServiceProvider).signOut(),

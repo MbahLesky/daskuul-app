@@ -9,6 +9,7 @@ import '../models/models.dart';
 import '../strings/app_strings.dart';
 import '../theme/app_theme.dart';
 import '../theme/design_tokens.g.dart';
+import '../widgets/flow_widgets.dart';
 import '../widgets/status_states.dart';
 import '../widgets/sync_badge.dart';
 
@@ -372,6 +373,14 @@ class _MarksGridScreenState extends ConsumerState<MarksGridScreen> {
                 child: ListView(
                   padding: const EdgeInsets.all(AppSpacing.md),
                   children: [
+                    if (!isLocked) ...[
+                      const StepProgressStrip(
+                        currentStep: 2,
+                        totalSteps: 2,
+                        stepTitle: AppStrings.stepMarksEnter,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
+                    ],
                     // Header matching T07
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -458,6 +467,11 @@ class _MarksGridScreenState extends ConsumerState<MarksGridScreen> {
                       ),
                     ] else ...[
                       // Progress indicator matching T07
+                      const TipBanner(
+                        message: AppStrings.marksEntryTip,
+                        icon: Icons.edit_note_outlined,
+                      ),
+                      const SizedBox(height: AppSpacing.md),
                       Text(
                         '$entered of ${students.length} entered',
                         style: AppTypographyTokens.bodyMd.copyWith(

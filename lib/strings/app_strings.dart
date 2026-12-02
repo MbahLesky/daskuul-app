@@ -82,6 +82,32 @@ class AppStrings {
   // M02 Onboarding
   static const String step1Of2 = 'STEP 1 OF 2';
   static const String step2Of2 = 'STEP 2 OF 2';
+  static String stepProgressLabel(int current, int total) =>
+      'STEP $current OF $total';
+  static const String stepAttendanceChoose = 'Confirm class & start';
+  static const String stepAttendanceMark = 'Mark register & submit';
+  static const String stepMarksDetails = 'Assessment details';
+  static const String stepMarksEnter = 'Enter scores /20 & lock';
+  static const String stepLinkCode = 'Enter your child\'s code';
+  static const String stepLinkSearch = 'Send a link request';
+  static const String stepLinkDone = 'Connected';
+  static const String attendanceRegisterTip =
+      'Everyone starts Present. Tap only students who are absent, late, or excused.';
+  static const String marksEntryTip =
+      'Enter scores out of 20, or tap ABS if a student missed the assessment.';
+  static const String linkingToSchoolLabel = 'School';
+  static const String differentSchoolAction = 'Different school?';
+  static const String useActiveSchoolAction = 'Use current school';
+  static const String takeAttendanceCta = 'Take attendance';
+  static const String enterMarksCta = 'Enter marks';
+  static String classesCountLabel(int count) =>
+      '$count ${count == 1 ? 'class' : 'classes'}';
+  static String sessionsTodayCountLabel(int count) =>
+      '$count today';
+  static String studentsCountLabel(int count) =>
+      '$count ${count == 1 ? 'student' : 'students'}';
+  static const String signInSubtitle =
+      'Sign in as a teacher, parent, or student.';
   static const String onboardingRoleTitle = 'Who are you?';
   static const String onboardingRoleSubtitle =
       'Choose how you use Daskuul.';

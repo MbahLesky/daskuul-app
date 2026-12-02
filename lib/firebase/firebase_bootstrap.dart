@@ -47,13 +47,17 @@ class FirebaseBootstrap {
     if (useEmulators) {
       await FirebaseAuth.instance.useAuthEmulator(emulatorHost, authEmulatorPort);
       firestore.useFirestoreEmulator(emulatorHost, firestoreEmulatorPort);
+      firestore.settings = Settings(
+        persistenceEnabled: true,
+        cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
+        host: '$emulatorHost:$firestoreEmulatorPort',
+        sslEnabled: false,
+      );
+    } else {
+      firestore.settings = const Settings(
+        persistenceEnabled: true,
+        cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
+      );
     }
-
-    firestore.settings = Settings(
-      persistenceEnabled: true,
-      cacheSizeBytes: Settings.CACHE_SIZE_UNLIMITED,
-      host: useEmulators ? '$emulatorHost:$firestoreEmulatorPort' : null,
-      sslEnabled: !useEmulators,
-    );
   }
 }
